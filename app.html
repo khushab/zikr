@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Zikr</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f7a4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zikr">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --card: #ffffff;
+    --text: #1c2420;
+    --muted: #6a726d;
+    --accent: #1f7a4d;
+    --on-accent: #ffffff;
+    --track: #e5e1d7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111513;
+      --card: #1a201d;
+      --text: #e8ebe9;
+      --muted: #95a09a;
+      --accent: #4cc38a;
+      --on-accent: #0a1a12;
+      --track: #2a322e;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h1:focus { outline: none; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .view { max-width: 480px; margin: 0 auto; padding: 24px 16px 40px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 12px; }
+  h1 { flex: 1; font-size: 1.4rem; margin: 0; }
+  h2 { font-size: 1.15rem; margin: 32px 0 12px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .pill { border: 0; border-radius: 10px; padding: 8px 12px; background: var(--card); color: var(--text); text-decoration: none; line-height: 1.5; }
+  #toToday { color: var(--accent); font-weight: 600; }
+
+  .nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .nav span { font-weight: 600; }
+  .nav button {
+    width: 40px; height: 40px; border: 0; border-radius: 10px;
+    background: var(--card); font-size: 1.4rem; line-height: 1;
+  }
+  .nav button:disabled { opacity: .3; cursor: default; }
+
+  .card { background: var(--card); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  #list .card { cursor: pointer; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .tick {
+    flex: none; width: 44px; height: 44px; border-radius: 50%;
+    border: 2px solid var(--track); background: none; color: transparent;
+    font-size: 1.3rem; font-weight: 700;
+  }
+  .card.partial .tick { border-color: var(--accent); }
+  .card.done .tick { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 1.05rem; }
+  .amount { color: var(--muted); font-size: .9rem; white-space: nowrap; cursor: auto; }
+  .amount input {
+    width: 4.6em; padding: 6px 8px; text-align: right;
+    border: 1px solid var(--track); border-radius: 8px;
+    background: none; color: var(--text); font: inherit; font-size: 16px;
+  }
+  .what { flex: 1; min-width: 0; }
+  .what .name { display: block; line-height: 1.3; }
+  /* Looks like small grey text, but the padding keeps it easy to tap */
+  .count { display: block; border: 0; background: none; color: var(--muted); font-size: .85rem; line-height: 1.3; padding: 4px 24px 12px 0; margin-bottom: -12px; }
+  .arabic {
+    overflow-wrap: anywhere;
+    font-family: Amiri, serif; text-align: right; text-wrap: balance;
+    font-size: 1.15rem; line-height: 1.8; color: var(--muted); margin: 8px 0 0;
+  }
+
+  .seg { display: flex; background: var(--track); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+  .seg button { flex: 1; border: 0; background: none; padding: 8px; border-radius: 8px; color: var(--muted); }
+  .seg button.on { background: var(--card); color: var(--text); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 8px 0; overflow-wrap: anywhere; }
+  tr + tr td { border-top: 1px solid var(--track); }
+  td.num { text-align: right; padding-left: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  td.days { text-align: right; color: var(--muted); font-size: .9rem; width: 7.5em; }
+
+  .cal, .cal-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-head { color: var(--muted); font-size: .75rem; margin: 16px 0 6px; }
+  .cal button { display: flex; flex-direction: column; align-items: center; border: 0; background: none; border-radius: 8px; padding: 6px 0 5px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .cal button.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .cal button.all { background: var(--accent); color: var(--on-accent); }
+  .cal button:disabled { opacity: .35; cursor: default; }
+  .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 33px; margin-top: 4px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--track); }
+  .dots i.partial { background: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .dots i.done { background: var(--accent); }
+  .dots i.off { background: none; }
+  .cal button.all .dots i:not(.off) { background: var(--on-accent); }
+  .legend { color: var(--muted); font-size: .75rem; text-align: center; margin: 12px 0 0; line-height: 1.5; }
+
+  .hint, footer { color: var(--muted); font-size: .8rem; line-height: 1.5; }
+  footer { text-align: center; margin-top: 24px; }
+  footer a, .hint a { color: var(--accent); }
+  .empty { text-align: center; color: var(--muted); padding: 24px 0; margin: 0; }
+  @media (display-mode: standalone) { .in-browser { display: none; } }
+
+  /* Counting: the whole middle of the screen is the button */
+  #count { position: fixed; inset: 0; max-width: none; padding: 16px; display: flex; flex-direction: column; background: var(--bg); overflow: auto; }
+  #count header, #tap, #count > .row { width: 100%; max-width: 480px; margin-inline: auto; }
+  #tap {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 12px;
+    border: 0; border-radius: 24px; padding: 20px 16px; background: var(--card);
+    touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  #tap .arabic { margin: 0; width: 100%; text-align: center; font-size: 1.5rem; color: var(--text); }
+  #tap .arabic.long { font-size: 1.1rem; }
+  #tap .name { flex: none; font-size: 1.2rem; }
+  .ring { position: relative; width: min(270px, 42vh, 100%); width: min(270px, 42dvh, 100%); color: var(--accent); }
+  .ring svg { display: block; width: 100%; }
+  .ring .off { fill: var(--track); }
+  .ring .lit { fill: currentColor; }
+  .ring .imam { fill: var(--track); }
+  .ring.done .imam { fill: currentColor; }
+  .total { position: absolute; inset: 0 0 12%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text); transition: transform .08s; }
+  #tap:active .total { transform: scale(1.06); }
+  .total b { font-size: 3.4rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .total b.wide { font-size: 2.4rem; }
+  .total span { color: var(--muted); }
+  #countNote { min-height: 1.5em; color: var(--muted); }
+  .ring.done ~ #countNote { color: var(--accent); font-weight: 600; }
+  #count > .row { justify-content: center; padding-top: 12px; }
+  #undo:disabled { opacity: .4; cursor: default; }
+  @media (max-height: 680px) {
+    #tap { gap: 6px; padding: 12px; }
+    #tap .arabic { font-size: 1.2rem; line-height: 1.7; }
+    #tap .arabic.long { font-size: 1rem; }
+    .ring { width: min(270px, 32vh, 100%); width: min(270px, 32dvh, 100%); }
+    .total b { font-size: 2.6rem; }
+    .total b.wide { font-size: 1.9rem; }
+  }
+
+  .item { display: flex; align-items: center; gap: 12px; padding: 12px 0; color: inherit; text-decoration: none; }
+  .item + .item { border-top: 1px solid var(--track); }
+  .item > :last-child { flex: none; color: var(--muted); font-size: .9rem; }
+  .item button { border: 0; background: none; color: var(--accent) !important; font-weight: 600; padding: 6px 0 6px 12px; }
+  .items { padding-block: 4px; }
+  .main-button { display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-align: center; text-decoration: none; }
+  .field { display: block; margin-bottom: 16px; font-weight: 600; font-size: .95rem; }
+  .field input, .field textarea {
+    display: block; width: 100%; margin-top: 6px; padding: 11px 12px;
+    border: 1px solid var(--track); border-radius: 10px;
+    background: var(--card); color: var(--text); font: inherit; font-weight: 400; font-size: 16px;
+  }
+  .field textarea { font-family: Amiri, system-ui, serif; font-size: 1.15rem; line-height: 1.8; resize: vertical; }
+  .field .hint { display: block; font-weight: 400; margin-top: 6px; }
+  #remove { display: block; margin: 24px auto 0; border: 0; background: none; padding: 10px; color: var(--muted); text-decoration: underline; }
+  #edit .hint.after { text-align: center; margin: 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="view" id="home">
+    <header>
+      <h1 tabindex="-1">Daily Zikr</h1>
+      <button class="pill" id="toToday" hidden>Today</button>
+      <a class="pill" href="#settings">Settings</a>
+    </header>
+    <div class="nav">
+      <button id="dayPrev" aria-label="Previous day">‹</button>
+      <span id="dayLabel"></span>
+      <button id="dayNext" aria-label="Next day">›</button>
+    </div>
+    <div id="list"></div>
+
+    <h2>History</h2>
+    <div class="seg">
+      <button data-mode="week" class="on">Week</button>
+      <button data-mode="month">Month</button>
+    </div>
+    <div class="nav">
+      <button id="histPrev" aria-label="Previous">‹</button>
+      <span id="histLabel"></span>
+      <button id="histNext" aria-label="Next">›</button>
+    </div>
+    <div class="card">
+      <table id="hist"></table>
+      <div class="cal-head"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      <div class="cal" id="cal"></div>
+      <p class="legend"><span id="legend"></span>Green = all done. Tap a day to see or change it.</p>
+    </div>
+
+    <footer>Tick what you completed, type the number, or tap a zikr to count it here.<br>Saved on this device only.<span class="in-browser"><br><a href="./#install">Put this on your phone’s home screen</a></span></footer>
+  </div>
+
+  <div class="view" id="count" hidden>
+    <header>
+      <button class="pill" data-back>‹ Done</button>
+      <span id="countDay"></span>
+    </header>
+    <button id="tap">
+      <span class="name" id="countName"></span>
+      <span class="arabic" id="countWords" dir="auto"></span>
+      <span class="ring" id="ring">
+        <svg viewBox="0 0 300 334" aria-hidden="true"></svg>
+        <span class="total"><b id="countNow"></b><span id="countTarget"></span></span>
+      </span>
+      <span id="countNote"></span>
+    </button>
+    <div class="row"><button class="pill" id="undo">Undo last tap</button></div>
+  </div>
+
+  <div class="view" id="settings" hidden>
+    <header>
+      <button class="pill" data-back>‹ Back</button>
+      <h1 tabindex="-1">Settings</h1>
+    </header>
+    <h2>Your zikr</h2>
+    <div class="card items" id="active"></div>
+    <a class="main-button" href="#add">Add a zikr</a>
+    <div id="removedBox" hidden>
+      <h2>Removed</h2>
+      <div class="card items" id="removed"></div>
+    </div>
+    <footer class="in-browser"><a href="./#install">Put this on your phone’s home screen</a></footer>
+  </div>
+
+  <div class="view" id="edit" hidden>
+    <header>
+      <button class="pill" data-back>‹ Cancel</button>
+      <h1 tabindex="-1" id="editTitle"></h1>
+    </header>
+    <form id="form">
+      <label class="field">Name
+        <input name="name" required maxlength="40" autocomplete="off" placeholder="For example, SubhanAllah">
+      </label>
+      <label class="field">Daily target
+        <input name="target" type="number" inputmode="numeric" required min="1" max="100000" placeholder="For example, 33">
+        <span class="hint" id="targetHint"></span>
+      </label>
+      <label class="field">Words (optional)
+        <textarea name="words" rows="3" maxlength="300" dir="auto"></textarea>
+        <span class="hint">Shown under the name and while you count. Any language.</span>
+      </label>
+      <button class="main-button" id="save"></button>
+      <button type="button" id="remove">Remove from my list</button>
+      <p class="hint after" id="removeHint">Your history stays, and you can add it back in Settings.</p>
+    </form>
+  </div>
+</main>
+
+<script>
+  // plan: the daily target from each date on. A change adds an entry instead of
+  // replacing the old one, so days you missed keep the target they had at the time.
+  const DEFAULTS = [
+    { id: 'istighfar', name: 'Istighfar', words: 'أَسْتَغْفِرُ اللَّهَ', plan: [{ from: '', target: 2000, on: true }] },
+    { id: 'tahleel', name: 'Tahleel', words: 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ', plan: [{ from: '', target: 100, on: true }] },
+    { id: 'durood', name: 'Durood', words: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', plan: [{ from: '', target: 200, on: true }] },
+  ];
+  const KEY = 'zikr-counts', LIST = 'zikr-list', TARGETS = 'zikr-targets';
+
+  // Dates are local (not UTC), so a day runs from the user's own midnight to midnight
+  const pad = (n) => String(n).padStart(2, '0');
+  const key = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const today = () => addDays(new Date(), 0);
+  const fmt = (d, opts) => d.toLocaleDateString(undefined, opts);
+
+  const $ = (id) => document.getElementById(id);
+  // Names and words are typed by the user, so escape them before they go into HTML
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  // Stored as { "2026-10-31": { istighfar: 2000, tahleel: 100, durood: 150 }, ... }
+  function load(name = KEY) {
+    try { return JSON.parse(localStorage.getItem(name)) || {}; } catch { return {}; }
+  }
+
+  function setCount(date, id, n) {
+    const data = load();
+    const day = data[key(date)] ||= {};
+    if (n > 0) day[id] = n; else delete day[id];
+    if (!Object.keys(day).length) delete data[key(date)];
+    localStorage.setItem(KEY, JSON.stringify(data));
+  }
+
+  function loadList() {
+    try { return JSON.parse(localStorage.getItem(LIST)) || DEFAULTS; } catch { return DEFAULTS; }
+  }
+  const saveList = () => localStorage.setItem(LIST, JSON.stringify(zikr));
+
+  let zikr = loadList();
+  const find = (id) => zikr.find((z) => z.id === id);
+
+  // The target on a given day. Before a zikr was added, nothing was expected of it.
+  function planOn(z, k) {
+    return z.plan.filter((p) => p.from <= k).pop() || { ...z.plan[0], on: false };
+  }
+  const isOn = (z) => planOn(z, key(today())).on;
+
+  // The target a day is measured against: the one it was locked to, or the plan's
+  const targetOn = (z, k, locked = load(TARGETS)) => locked[k]?.[z.id] || planOn(z, k).target;
+  const finished = (z, k) => (load()[k]?.[z.id] || 0) >= targetOn(z, k);
+
+  function setPlan(z, target, on) {
+    const k = key(today());
+    // First lock every logged day to the target it was logged against, so this can't change it.
+    // Today only counts once it's finished; until then it follows the new target.
+    const counts = load(), locked = load(TARGETS), open = !finished(z, k);
+    for (const d in counts) {
+      if (counts[d][z.id]) (locked[d] ||= {})[z.id] = targetOn(z, d, locked);
+    }
+    if (open && locked[k]) delete locked[k][z.id];
+    localStorage.setItem(TARGETS, JSON.stringify(locked));
+
+    z.plan = z.plan.filter((p) => p.from < k);
+    const last = z.plan[z.plan.length - 1];
+    if (!last || last.target !== target || last.on !== on) z.plan.push({ from: k, target, on });
+  }
+
+  let day = today();                   // the day being filled in
+  let mode = 'week', anchor = today(); // the history period on show
+  let shownToday, cardsHtml;
+
+  function dayName() {
+    const ago = Math.round((today() - day) / 864e5);
+    const date = fmt(day, { weekday: 'short', day: 'numeric', month: 'short' });
+    return ago === 0 ? `Today, ${date}` : ago === 1 ? `Yesterday, ${date}` : date;
+  }
+
+  function render(updateInputs = true) {
+    const now = today(), k = key(day);
+    shownToday = key(now);
+    $('dayLabel').textContent = dayName();
+    $('dayNext').disabled = day >= now;
+
+    // Each day shows the list as it was then, plus anything logged on it
+    const counts = load()[k] || {};
+    const shown = zikr.filter((z) => planOn(z, k).on || (day < now && counts[z.id]));
+    const html = shown.map((z) => `
+      <section class="card" data-id="${z.id}">
+        <div class="row">
+          <button class="tick" aria-label="${esc(z.name)} done">✓</button>
+          <div class="what">
+            <span class="name">${esc(z.name)}</span>
+            <button class="count" aria-label="Count ${esc(z.name)}">Count ›</button>
+          </div>
+          <label class="amount"><input type="number" inputmode="numeric" min="0" placeholder="0" aria-label="${esc(z.name)} count"> / ${targetOn(z, k)}</label>
+        </div>
+        ${z.words && `<p class="arabic" dir="auto">${esc(z.words)}</p>`}
+      </section>`).join('') || '<p class="empty">Your list is empty. Add a zikr in Settings.</p>';
+    // Only rebuild when the list itself changed, so typing and focus aren't interrupted
+    if (html !== cardsHtml) $('list').innerHTML = cardsHtml = html;
+
+    for (const z of shown) {
+      const n = counts[z.id] || 0, target = targetOn(z, k);
+      const card = $('list').querySelector(`[data-id="${z.id}"]`);
+      card.classList.toggle('done', n >= target);
+      card.classList.toggle('partial', n > 0 && n < target);
+      if (updateInputs) card.querySelector('input').value = n || '';
+    }
+    renderHistory();
+  }
+
+  $('list').onclick = (e) => {
+    const card = e.target.closest('.card');
+    if (!card || e.target.closest('.amount')) return;
+    const { id } = card.dataset;
+    if (!e.target.closest('.tick')) { location.hash = `count/${id}`; return; }
+    const z = find(id), k = key(day);
+    setCount(day, id, finished(z, k) ? 0 : targetOn(z, k));
+    render();
+  };
+  $('list').oninput = (e) => {
+    setCount(day, e.target.closest('.card').dataset.id, Math.max(0, parseInt(e.target.value) || 0));
+    render(false);
+  };
+
+  // Weeks run Monday to Sunday
+  function period() {
+    if (mode === 'week') {
+      const start = addDays(anchor, -((anchor.getDay() + 6) % 7));
+      return [start, addDays(start, 6)];
+    }
+    return [new Date(anchor.getFullYear(), anchor.getMonth(), 1), new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0)];
+  }
+
+  function renderHistory() {
+    const data = load(), locked = load(TARGETS);
+    const [start, end] = period();
+    const now = today();
+    const dates = [];
+    for (let d = start; d <= end; d = addDays(d, 1)) dates.push(d);
+
+    // A day counts for a zikr if it was on the list then, or was logged anyway
+    const rows = zikr.map((z) => {
+      const row = { z, total: 0, done: 0, days: 0 };
+      for (const d of dates) {
+        const n = data[key(d)]?.[z.id] || 0, plan = planOn(z, key(d));
+        if (d > now || !(plan.on || n)) continue;  // days that haven't happened yet don't count
+        row.days++;
+        row.total += n;
+        if (n >= targetOn(z, key(d), locked)) row.done++;
+      }
+      return row;
+    }).filter((row) => row.days);
+
+    // Blank cells so the 1st lands under the right weekday
+    const cells = Array((start.getDay() + 6) % 7).fill('<span></span>');
+    for (const d of dates) {
+      let dots = '', expected = 0, met = 0;
+      for (const { z } of rows) {
+        const n = data[key(d)]?.[z.id] || 0, plan = planOn(z, key(d));
+        const done = n >= targetOn(z, key(d), locked);
+        dots += `<i class="${done ? 'done' : n > 0 ? 'partial' : plan.on ? '' : 'off'}"></i>`;
+        if (plan.on) { expected++; met += done; }
+      }
+      const cls = [expected && met === expected && 'all', +d === +now && 'today'].filter(Boolean).join(' ');
+      cells.push(`<button data-day="${key(d)}" class="${cls}" ${d > now ? 'disabled' : ''}>${d.getDate()}<span class="dots">${dots}</span></button>`);
+    }
+    $('cal').innerHTML = cells.join('');
+    $('histLabel').textContent = mode === 'week'
+      ? `${fmt(start, { day: 'numeric', month: 'short' })} – ${fmt(end, { day: 'numeric', month: 'short' })}`
+      : fmt(start, { month: 'long', year: 'numeric' });
+    $('histNext').disabled = end >= now;
+    // Only offer "Today" when the check-in or the history has moved away from it
+    $('toToday').hidden = +day === +now && end >= now;
+    $('hist').innerHTML = rows.map(({ z, total, done, days }) => `
+      <tr>
+        <td>${esc(z.name)}</td>
+        <td class="num">${total.toLocaleString()}</td>
+        <td class="days">${done}/${days} days</td>
+      </tr>`).join('');
+    $('legend').innerHTML = rows.length > 1 ? `Dots, in order: ${rows.map(({ z }) => esc(z.name)).join(', ')}.<br>` : '';
+  }
+
+  $('dayPrev').onclick = () => { day = addDays(day, -1); render(); };
+  $('dayNext').onclick = () => { day = addDays(day, 1); render(); };
+  $('toToday').onclick = () => { day = anchor = today(); render(); };
+  $('histPrev').onclick = () => { anchor = addDays(period()[0], -1); renderHistory(); };
+  $('histNext').onclick = () => { anchor = addDays(period()[1], 1); renderHistory(); };
+  // Tapping a calendar day opens it in the check-in at the top
+  $('cal').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const [y, m, d] = b.dataset.day.split('-').map(Number);
+    day = new Date(y, m - 1, d);
+    render();
+    scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  for (const b of document.querySelectorAll('.seg button')) {
+    b.onclick = () => {
+      mode = b.dataset.mode;
+      document.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b));
+      renderHistory();
+    };
+  }
+
+  // Counting: a tasbeeh that fills up as you near the target. The big bead lights when you reach it.
+  const BEADS = 33;
+  const bead = (i, cls) => {
+    const a = Math.PI / 2 + 2 * Math.PI * (i + 1) / (BEADS + 1);
+    return `<circle class="${cls}" cx="${(150 + 134 * Math.cos(a)).toFixed(1)}" cy="${(146 + 134 * Math.sin(a)).toFixed(1)}" r="9.5"/>`;
+  };
+  const beads = [...Array(BEADS).keys()];
+  $('ring').querySelector('svg').innerHTML = beads.map((i) => bead(i, 'off')).join('') + beads.map((i) => bead(i, 'lit')).join('') +
+    '<g class="imam"><ellipse cx="150" cy="284" rx="11" ry="15"/><rect x="147" y="296" width="6" height="26" rx="3"/><circle cx="150" cy="326" r="7"/></g>';
+  const lit = $('ring').querySelectorAll('.lit');
+
+  let counting;  // id of the zikr being counted
+  function addTap(by) {
+    const n = load()[key(day)]?.[counting] || 0;
+    setCount(day, counting, Math.max(0, n + by));
+    renderCount();
+  }
+
+  function renderCount() {
+    const z = find(counting), n = load()[key(day)]?.[z.id] || 0, target = targetOn(z, key(day));
+    $('countDay').textContent = dayName();
+    $('countName').textContent = z.name;
+    $('countWords').textContent = z.words;
+    $('countWords').hidden = !z.words;
+    $('countWords').classList.toggle('long', z.words.length > 130);
+    $('countNow').textContent = n;
+    $('countNow').classList.toggle('wide', n > 9999);
+    $('countTarget').textContent = `/ ${target}`;
+    $('tap').setAttribute('aria-label', `Count ${z.name}, ${n} of ${target}`);
+    // The next bead brightens a little with every tap, so big targets still show progress
+    lit.forEach((b, i) => { b.style.opacity = Math.max(0, Math.min(1, n / target * BEADS - i)); });
+    $('ring').classList.toggle('done', n >= target);
+    $('countNote').textContent = n >= target ? 'Target reached' : n ? '' : 'Tap here each time you say it';
+    $('undo').disabled = !n;
+  }
+
+  // pointerdown rather than click, so fast taps aren't dropped; click still covers the keyboard
+  $('tap').onpointerdown = (e) => { if (e.button === 0) addTap(1); };
+  $('tap').onclick = (e) => { if (e.detail === 0) addTap(1); };
+  $('undo').onclick = () => addTap(-1);
+
+  function renderSettings() {
+    const k = key(today());
+    $('active').innerHTML = zikr.filter(isOn).map((z) => {
+      const { target } = planOn(z, k), waits = target !== targetOn(z, k);
+      return `
+      <a class="item" href="#edit/${z.id}"><span class="name">${esc(z.name)}</span><span>${target.toLocaleString()} a day${waits ? ' from tomorrow' : ''} ›</span></a>`;
+    }).join('')
+      || '<p class="empty">Your list is empty.</p>';
+    const removed = zikr.filter((z) => !isOn(z));
+    $('removedBox').hidden = !removed.length;
+    $('removed').innerHTML = removed.map((z) => `
+      <div class="item"><span class="name">${esc(z.name)}</span><button data-id="${z.id}" aria-label="Add ${esc(z.name)} back">Add back</button></div>`).join('');
+  }
+  $('removed').onclick = (e) => {
+    const z = find(e.target.dataset.id);
+    if (!z) return;
+    setPlan(z, planOn(z, key(today())).target, true);
+    saveList();
+    renderSettings();
+  };
+
+  let editing;  // the zikr being edited, undefined when adding one
+  const form = $('form');
+  function renderEdit() {
+    $('editTitle').textContent = editing ? 'Edit zikr' : 'Add a zikr';
+    $('save').textContent = editing ? 'Save changes' : 'Add zikr';
+    $('targetHint').hidden = $('remove').hidden = $('removeHint').hidden = !editing;
+    if (editing) $('targetHint').textContent = finished(editing, key(today()))
+      ? 'You’ve finished this today, so a new target starts tomorrow. Days you’ve logged don’t change.'
+      : 'A new target starts today. Days you’ve logged don’t change.';
+    form.elements.name.value = editing?.name || '';
+    form.elements.target.value = editing ? planOn(editing, key(today())).target : '';
+    form.elements.words.value = editing?.words || '';
+  }
+  form.elements.name.oninput = (e) => e.target.setCustomValidity(e.target.value.trim() ? '' : 'Enter a name');
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (leaving) return;
+    const z = editing || { id: `z${Date.now()}`, plan: [] };
+    z.name = form.elements.name.value.trim();
+    z.words = form.elements.words.value.trim();
+    setPlan(z, parseInt(form.elements.target.value), true);
+    if (!editing) zikr.push(z);
+    saveList();
+    back();
+  };
+  $('remove').onclick = () => {
+    if (leaving) return;
+    setPlan(editing, planOn(editing, key(today())).target, false);
+    saveList();
+    back();
+  };
+
+  // Each screen is a #hash, so the phone's back button closes it instead of leaving the app
+  let screen = 'home', homeScroll = 0, leaving = false;
+  function back() {
+    if (leaving) return;
+    leaving = true;
+    history.back();
+  }
+  for (const b of document.querySelectorAll('[data-back]')) b.onclick = back;
+
+  function show() {
+    let [name, id] = location.hash.slice(1).split('/');
+    if (name === 'add') { name = 'edit'; editing = undefined; }
+    else if (name === 'edit') editing = find(id);
+    else if (name === 'count') counting = id;
+    if (!['count', 'settings', 'edit'].includes(name) || (id && !find(id))) name = 'home';
+
+    leaving = false;
+    if (screen === 'home') homeScroll = scrollY;
+    screen = name;
+    for (const v of document.querySelectorAll('.view')) v.hidden = v.id !== name;
+    ({ home: render, count: renderCount, settings: renderSettings, edit: renderEdit })[name]();
+    scrollTo(0, name === 'home' ? homeScroll : 0);
+    (name === 'count' ? $('tap') : $(name).querySelector('h1')).focus({ preventScroll: true });
+  }
+  addEventListener('hashchange', show);
+
+  // A reload always starts on the home screen; everything tapped so far is already saved
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  render();
+
+  // If the page was left open on "today" past midnight, move to the new day
+  document.addEventListener('visibilitychange', () => {
+    if (key(day) === shownToday && key(today()) !== shownToday) {
+      day = today();
+      if (screen === 'count') return back();
+    }
+    if (screen === 'home') render();
+  });
+  window.addEventListener('storage', () => {
+    zikr = loadList();
+    if (screen === 'home') render();
+    else if (screen === 'count' && find(counting)) renderCount();
+    else if (screen === 'settings') renderSettings();
+  });
+  // Ask the browser not to evict our storage when the device runs low on space
+  navigator.storage?.persist?.();
+  // Lets the home-screen app open without internet
+  navigator.serviceWorker?.register('sw.js');
+</script>
+</body>
+</html>

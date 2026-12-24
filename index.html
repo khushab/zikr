@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daily Zikr</title>
+<title>Daily Zikr: keep up with your daily zikr</title>
+<meta name="description" content="Tick off your daily zikr or tap to count it, and look back by week and month. Saved on your own phone.">
+<script>
+  // The installed app is only the tracker, so it never stops on this page
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) location.replace('app.html');
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -22,6 +27,7 @@
     --accent: #1f7a4d;
     --on-accent: #ffffff;
     --track: #e5e1d7;
+    --hero: #1f7a4d;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -32,264 +38,165 @@
       --accent: #4cc38a;
       --on-accent: #0a1a12;
       --track: #2a322e;
+      --hero: #17593a;
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
     -webkit-tap-highlight-color: transparent;
   }
-  main { max-width: 480px; margin: 0 auto; padding: 24px 16px 40px; }
-  header { display: flex; justify-content: space-between; align-items: center; min-height: 40px; margin-bottom: 12px; }
-  h1 { font-size: 1.4rem; margin: 0; }
-  #toToday { border: 0; border-radius: 10px; padding: 8px 14px; background: var(--card); color: var(--accent); font-weight: 600; }
-  h2 { font-size: 1.15rem; margin: 32px 0 12px; }
+  .wrap { max-width: 480px; margin: 0 auto; padding-inline: 20px; }
+  h1, h2 { font-family: Amiri, serif; font-weight: 400; line-height: 1.2; margin: 0; text-wrap: balance; }
+  p { margin: 0; }
   button { font: inherit; color: inherit; cursor: pointer; }
 
-  .nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  .nav span { font-weight: 600; }
-  .nav button {
-    width: 40px; height: 40px; border: 0; border-radius: 10px;
-    background: var(--card); font-size: 1.4rem; line-height: 1;
-  }
-  .nav button:disabled { opacity: .3; cursor: default; }
+  .hero { background: var(--hero); color: #fff; padding-block: 36px 40px; }
+  .hero :focus-visible { outline-color: #fff; }
+  .hero h1 { font-size: 2.5rem; margin-top: 20px; }
+  .hero p { margin-top: 10px; max-width: 34ch; }
+  .tasbeeh { position: relative; width: 190px; }
+  .tasbeeh svg { display: block; width: 100%; fill: #fff; }
+  .tasbeeh span { position: absolute; inset: 0 0 12%; display: grid; place-items: center; font: 3.4rem/1 Amiri, serif; }
+  .button { display: inline-block; border: 0; border-radius: 12px; padding: 14px 24px; font-weight: 600; text-decoration: none; }
+  .hero .button { background: #fff; color: #17593a; margin-top: 24px; }
+  .hero .small { font-size: .9rem; max-width: none; }
 
-  .card { background: var(--card); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-  .row { display: flex; align-items: center; gap: 12px; }
-  .tick {
-    flex: none; width: 44px; height: 44px; border-radius: 50%;
-    border: 2px solid var(--track); background: none; color: transparent;
-    font-size: 1.3rem; font-weight: 700;
-  }
-  .card.partial .tick { border-color: var(--accent); }
-  .card.done .tick { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .name { flex: 1; font-weight: 600; font-size: 1.05rem; }
-  .amount { color: var(--muted); font-size: .9rem; white-space: nowrap; }
-  .amount input {
-    width: 4.6em; padding: 6px 8px; text-align: right;
-    border: 1px solid var(--track); border-radius: 8px;
-    background: none; color: var(--text); font: inherit; font-size: 16px;
-  }
-  .arabic {
-    font-family: Amiri, serif; direction: rtl; text-align: right;
-    font-size: 1.15rem; line-height: 1.8; color: var(--muted); margin: 8px 0 0;
-  }
-
-  .seg { display: flex; background: var(--track); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+  .install { padding-block: 44px 56px; }
+  .install h2 { font-size: 2rem; }
+  .lead { color: var(--muted); margin-top: 8px; }
+  #installNow { background: var(--accent); color: var(--on-accent); margin-top: 20px; }
+  .seg { display: flex; background: var(--track); border-radius: 10px; padding: 3px; margin: 24px 0; }
   .seg button { flex: 1; border: 0; background: none; padding: 8px; border-radius: 8px; color: var(--muted); }
   .seg button.on { background: var(--card); color: var(--text); font-weight: 600; }
-  table { width: 100%; border-collapse: collapse; }
-  td { padding: 8px 0; }
-  tr + tr td { border-top: 1px solid var(--track); }
-  td.num { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  td.days { text-align: right; color: var(--muted); font-size: .9rem; width: 7.5em; }
 
-  .cal, .cal-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
-  .cal-head { color: var(--muted); font-size: .75rem; margin: 16px 0 6px; }
-  .cal button { border: 0; background: none; border-radius: 8px; padding: 6px 0 5px; font-size: .9rem; font-variant-numeric: tabular-nums; }
-  .cal button.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
-  .cal button.all { background: var(--accent); color: var(--on-accent); }
-  .cal button:disabled { opacity: .35; cursor: default; }
-  .dots { display: flex; justify-content: center; gap: 3px; margin-top: 4px; }
-  .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--track); }
-  .dots i.partial { background: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
-  .dots i.done { background: var(--accent); }
-  .cal button.all .dots i { background: var(--on-accent); }
-  .legend { color: var(--muted); font-size: .75rem; text-align: center; margin: 12px 0 0; line-height: 1.5; }
+  /* The steps hang on a cord like beads, ending in the big bead */
+  ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  li { position: relative; padding: 6px 0 26px 56px; counter-increment: step; }
+  li::before {
+    content: counter(step); position: absolute; left: 0; top: 0; z-index: 1;
+    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: var(--on-accent); font-weight: 600;
+  }
+  li::after { content: ""; position: absolute; left: 18px; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+  li:last-child { padding-bottom: 30px; }
+  li:last-child::before { content: "✓"; height: 48px; }
+  li:last-child::after { left: 17px; width: 4px; border-radius: 2px; }
+  li small { display: block; color: var(--muted); font-size: .9rem; margin-top: 2px; }
+  .icon { display: inline-block; vertical-align: -.2em; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-  footer { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 24px; line-height: 1.5; }
+  .notes { border-top: 1px solid var(--track); margin-top: 20px; padding-top: 20px; display: grid; gap: 14px; }
+  .notes b { display: block; }
+  .notes p { color: var(--muted); font-size: .95rem; }
+  .notes b { color: var(--text); font-weight: 600; }
+  .on-computer { display: none; }
+
+  @media (min-width: 800px) {
+    .wrap { max-width: 920px; }
+    .hero { padding-block: 72px; }
+    .hero .wrap { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 48px; }
+    .hero h1 { font-size: 3.4rem; margin-top: 0; max-width: 11em; }
+    .hero p { font-size: 1.1rem; }
+    .hero .small { font-size: .95rem; }
+    .tasbeeh { flex: none; width: 300px; }
+    .tasbeeh span { font-size: 5.4rem; }
+    .install { display: grid; grid-template-columns: 1fr 1.2fr; gap: 64px; padding-block: 72px; }
+    .install .seg { margin-top: 0; }
+  }
+  @media (hover: hover) and (pointer: fine) { .on-computer { display: block; } }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <h1>Daily Zikr</h1>
-    <button id="toToday" hidden>Today</button>
-  </header>
-  <div class="nav">
-    <button id="dayPrev" aria-label="Previous day">‹</button>
-    <span id="dayLabel"></span>
-    <button id="dayNext" aria-label="Next day">›</button>
-  </div>
-  <div id="list"></div>
+  <section class="hero">
+    <div class="wrap">
+      <div class="tasbeeh" aria-hidden="true">
+        <svg viewBox="0 0 300 334"><circle cx="125.4" cy="277.7" r="9.5"/><circle cx="101.6" cy="271.0" r="9.5"/><circle cx="79.5" cy="259.9" r="9.5"/><circle cx="59.7" cy="245.0" r="9.5"/><circle cx="43.1" cy="226.8" r="9.5"/><circle cx="30.0" cy="205.7" r="9.5"/><circle cx="21.1" cy="182.7" r="9.5"/><circle cx="16.6" cy="158.4" r="9.5"/><circle cx="16.6" cy="133.6" r="9.5"/><circle cx="21.1" cy="109.3" r="9.5"/><circle cx="30.0" cy="86.3" r="9.5"/><circle cx="43.1" cy="65.2" r="9.5"/><circle cx="59.7" cy="47.0" r="9.5"/><circle cx="79.5" cy="32.1" r="9.5"/><circle cx="101.6" cy="21.0" r="9.5"/><circle cx="125.4" cy="14.3" r="9.5"/><circle cx="150.0" cy="12.0" r="9.5"/><circle cx="174.6" cy="14.3" r="9.5"/><circle cx="198.4" cy="21.0" r="9.5"/><circle cx="220.5" cy="32.1" r="9.5"/><circle cx="240.3" cy="47.0" r="9.5"/><circle cx="256.9" cy="65.2" r="9.5"/><circle cx="270.0" cy="86.3" r="9.5"/><circle cx="278.9" cy="109.3" r="9.5"/><circle cx="283.4" cy="133.6" r="9.5"/><circle cx="283.4" cy="158.4" r="9.5"/><circle cx="278.9" cy="182.7" r="9.5"/><circle cx="270.0" cy="205.7" r="9.5"/><circle cx="256.9" cy="226.8" r="9.5"/><circle cx="240.3" cy="245.0" r="9.5"/><circle cx="220.5" cy="259.9" r="9.5"/><circle cx="198.4" cy="271.0" r="9.5"/><circle cx="174.6" cy="277.7" r="9.5"/><ellipse cx="150" cy="284" rx="11" ry="15"/><rect x="147" y="296" width="6" height="26" rx="3"/><circle cx="150" cy="326" r="7"/></svg>
+        <span lang="ar">ذِكْر</span>
+      </div>
+      <div>
+        <h1>Keep up with your daily zikr</h1>
+        <p>Tick off what you did, or tap to count as you go. Then look back by week and month.</p>
+        <a class="button" href="app.html">Open the tracker</a>
+        <p class="small">No account. What you log stays on your device.</p>
+      </div>
+    </div>
+  </section>
 
-  <h2>History</h2>
-  <div class="seg">
-    <button data-mode="week" class="on">Week</button>
-    <button data-mode="month">Month</button>
-  </div>
-  <div class="nav">
-    <button id="histPrev" aria-label="Previous">‹</button>
-    <span id="histLabel"></span>
-    <button id="histNext" aria-label="Next">›</button>
-  </div>
-  <div class="card">
-    <table id="hist"></table>
-    <div class="cal-head"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-    <div class="cal" id="cal"></div>
-    <p class="legend">Dots, left to right: Istighfar, Tahleel, Durood.<br>Green = all three done. Tap a day to see or change it.</p>
-  </div>
+  <section class="wrap install" id="install">
+    <div>
+      <h2>Put it on your phone</h2>
+      <p class="lead">It gets its own icon, opens full screen, and works without internet.</p>
+      <p class="lead on-computer">On your phone, go to <b id="address"></b></p>
+      <button class="button" id="installNow" hidden>Install the app</button>
+    </div>
+    <div>
+      <div class="seg">
+        <button data-phone="iphone">iPhone</button>
+        <button data-phone="android">Android</button>
+      </div>
 
-  <footer>Tick what you completed, or type the number if you did a different amount.<br>Saved on this device only.<br>Tip: use “Add to Home Screen” to open it like an app.</footer>
+      <div id="iphone">
+        <ol>
+          <li>Open this page in <b>Safari</b>.</li>
+          <li>Tap the <b>menu button</b> beside the address bar, then <b>Share</b> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>
+            <small>If you can already see the Share button, tap that.</small></li>
+          <li>Scroll down and tap <b>Add to Home Screen</b>.
+            <small>Not there? Tap Edit Actions at the bottom to add it.</small></li>
+          <li>Keep <b>Open as Web App</b> on and tap <b>Add</b>.</li>
+          <li>Open <b>Zikr</b> from your home screen. It goes straight to your tracker.</li>
+        </ol>
+        <div class="notes">
+          <p><b>Install before you start logging</b>The app on your home screen keeps its own record, so anything you logged in Safari won’t show up in it.</p>
+          <p><b>Came here from WhatsApp or Instagram?</b>Open this page in Safari first. You can’t install from inside another app.</p>
+        </div>
+      </div>
+
+      <div id="android">
+        <ol>
+          <li>Open this page in <b>Chrome</b>.</li>
+          <li>Tap the <b>⋮</b> menu, then <b>Add to Home screen</b>.</li>
+          <li>Tap <b>Install</b>.</li>
+          <li>Open <b>Zikr</b> from your home screen. It goes straight to your tracker.</li>
+        </ol>
+        <div class="notes">
+          <p><b>Came here from WhatsApp or Instagram?</b>Open this page in Chrome first. You can’t install from inside another app.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <script>
-  const ZIKR = [
-    { id: 'istighfar', name: 'Istighfar', target: 2000, arabic: 'أَسْتَغْفِرُ اللَّهَ' },
-    { id: 'tahleel', name: 'Tahleel', target: 100, arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ' },
-    { id: 'durood', name: 'Durood', target: 200, arabic: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ' },
-  ];
-  const KEY = 'zikr-counts';
-
-  // Dates are local (not UTC), so a day runs from the user's own midnight to midnight
-  const pad = (n) => String(n).padStart(2, '0');
-  const key = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const today = () => addDays(new Date(), 0);
-  const fmt = (d, opts) => d.toLocaleDateString(undefined, opts);
-
-  // Stored as { "2026-10-31": { istighfar: 2000, tahleel: 100, durood: 150 }, ... }
-  function load() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
-  }
-
-  function setCount(date, id, n) {
-    const data = load();
-    const day = data[key(date)] ||= {};
-    if (n > 0) day[id] = n; else delete day[id];
-    if (!Object.keys(day).length) delete data[key(date)];
-    localStorage.setItem(KEY, JSON.stringify(data));
-  }
-
-  let day = today();                   // the day being filled in
-  let mode = 'week', anchor = today(); // the history period on show
-  let shownToday;
-
   const $ = (id) => document.getElementById(id);
-  for (const z of ZIKR) {
-    $('list').insertAdjacentHTML('beforeend', `
-      <section class="card" id="${z.id}">
-        <div class="row">
-          <button class="tick" aria-label="${z.name} done">✓</button>
-          <span class="name">${z.name}</span>
-          <label class="amount"><input type="number" inputmode="numeric" min="0" placeholder="0" aria-label="${z.name} count"> / ${z.target}</label>
-        </div>
-        <p class="arabic">${z.arabic}</p>
-      </section>`);
-    const card = $(z.id);
-    const input = card.querySelector('input');
-    card.querySelector('.tick').onclick = () => {
-      const done = (load()[key(day)]?.[z.id] || 0) >= z.target;
-      setCount(day, z.id, done ? 0 : z.target);
-      render();
-    };
-    input.oninput = () => {
-      setCount(day, z.id, Math.max(0, parseInt(input.value) || 0));
-      render(false);
-    };
-  }
-
-  function render(updateInputs = true) {
-    const now = today();
-    shownToday = key(now);
-    const ago = Math.round((now - day) / 864e5);
-    const date = fmt(day, { weekday: 'short', day: 'numeric', month: 'short' });
-    $('dayLabel').textContent = ago === 0 ? `Today, ${date}` : ago === 1 ? `Yesterday, ${date}` : date;
-    $('dayNext').disabled = ago <= 0;
-
-    const counts = load()[key(day)] || {};
-    for (const z of ZIKR) {
-      const n = counts[z.id] || 0;
-      const card = $(z.id);
-      card.classList.toggle('done', n >= z.target);
-      card.classList.toggle('partial', n > 0 && n < z.target);
-      if (updateInputs) card.querySelector('input').value = n || '';
+  function showPhone(phone) {
+    for (const b of document.querySelectorAll('.seg button')) {
+      b.classList.toggle('on', b.dataset.phone === phone);
+      b.setAttribute('aria-pressed', b.dataset.phone === phone);
+      $(b.dataset.phone).hidden = b.dataset.phone !== phone;
     }
-    renderHistory();
   }
+  for (const b of document.querySelectorAll('.seg button')) b.onclick = () => showPhone(b.dataset.phone);
+  showPhone(/Android/.test(navigator.userAgent) ? 'android' : 'iphone');
+  $('address').textContent = location.host + location.pathname.replace(/(index\.html)?\/?$/, '');
 
-  // Weeks run Monday to Sunday
-  function period() {
-    if (mode === 'week') {
-      const start = addDays(anchor, -((anchor.getDay() + 6) % 7));
-      return [start, addDays(start, 6)];
-    }
-    return [new Date(anchor.getFullYear(), anchor.getMonth(), 1), new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0)];
-  }
-
-  function renderHistory() {
-    const data = load();
-    const [start, end] = period();
-    const now = today();
-    const totals = {}, done = {};
-    let days = 0;
-    // Blank cells so the 1st lands under the right weekday
-    const cells = Array((start.getDay() + 6) % 7).fill('<span></span>');
-    for (let d = start; d <= end; d = addDays(d, 1)) {
-      const counts = data[key(d)] || {};
-      const future = d > now;  // days that haven't happened yet don't count
-      if (!future) days++;
-      let dots = '', all = true;
-      for (const z of ZIKR) {
-        const n = counts[z.id] || 0;
-        totals[z.id] = (totals[z.id] || 0) + n;
-        done[z.id] = (done[z.id] || 0) + (n >= z.target ? 1 : 0);
-        dots += `<i class="${n >= z.target ? 'done' : n > 0 ? 'partial' : ''}"></i>`;
-        all &&= n >= z.target;
-      }
-      const cls = [all && 'all', +d === +now && 'today'].filter(Boolean).join(' ');
-      cells.push(`<button data-day="${key(d)}" class="${cls}" ${future ? 'disabled' : ''}>${d.getDate()}<span class="dots">${dots}</span></button>`);
-    }
-    $('cal').innerHTML = cells.join('');
-    $('histLabel').textContent = mode === 'week'
-      ? `${fmt(start, { day: 'numeric', month: 'short' })} – ${fmt(end, { day: 'numeric', month: 'short' })}`
-      : fmt(start, { month: 'long', year: 'numeric' });
-    $('histNext').disabled = end >= now;
-    // Only offer "Today" when the check-in or the history has moved away from it
-    $('toToday').hidden = +day === +now && end >= now;
-    $('hist').innerHTML = ZIKR.map((z) => `
-      <tr>
-        <td>${z.name}</td>
-        <td class="num">${(totals[z.id] || 0).toLocaleString()}</td>
-        <td class="days">${done[z.id] || 0}/${days} days</td>
-      </tr>`).join('');
-  }
-
-  $('dayPrev').onclick = () => { day = addDays(day, -1); render(); };
-  $('dayNext').onclick = () => { day = addDays(day, 1); render(); };
-  $('toToday').onclick = () => { day = anchor = today(); render(); };
-  $('histPrev').onclick = () => { anchor = addDays(period()[0], -1); renderHistory(); };
-  $('histNext').onclick = () => { anchor = addDays(period()[1], 1); renderHistory(); };
-  // Tapping a calendar day opens it in the check-in at the top
-  $('cal').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const [y, m, d] = b.dataset.day.split('-').map(Number);
-    day = new Date(y, m - 1, d);
-    render();
-    scrollTo({ top: 0, behavior: 'smooth' });
-  };
-  for (const b of document.querySelectorAll('.seg button')) {
-    b.onclick = () => {
-      mode = b.dataset.mode;
-      document.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b));
-      renderHistory();
-    };
-  }
-
-  render();
-  // If the page was left open on "today" past midnight, move to the new day
-  document.addEventListener('visibilitychange', () => {
-    if (key(day) === shownToday) day = today();
-    render();
+  // Chrome lets the page open its install prompt itself. Safari doesn't, so there it's steps only.
+  let installPrompt;
+  addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    $('installNow').hidden = false;
   });
-  window.addEventListener('storage', () => render());
-  // Ask the browser not to evict our storage when the device runs low on space
-  navigator.storage?.persist?.();
-  // Lets the home-screen app open without internet
+  $('installNow').onclick = () => {
+    installPrompt.prompt();
+    $('installNow').hidden = true;  // a prompt can only be used once
+  };
   navigator.serviceWorker?.register('sw.js');
 </script>
 </body>

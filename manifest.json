@@ -1,7 +1,8 @@
 {
   "name": "Daily Zikr",
   "short_name": "Zikr",
-  "start_url": "./",
+  "id": "/zikr/",
+  "start_url": "app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f3ee",
